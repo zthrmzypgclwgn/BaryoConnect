@@ -1,0 +1,17 @@
+# Config files with passwords
+config/config.php
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# XAMPP/Apache logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

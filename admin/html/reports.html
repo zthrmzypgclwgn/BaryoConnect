@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - BaryoConnect Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: #F1F5F9; min-height: 100vh; }
+        
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            background: linear-gradient(180deg, #0F172A 0%, #065F46 100%);
+            min-height: 100vh; color: white; padding: 20px;
+            position: fixed; width: 250px; z-index: 100;
+        }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .sidebar-brand .brand-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.7); padding: 11px 16px; border-radius: 12px; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; transition: all 0.25s ease; display: flex; align-items: center; gap: 12px; }
+        .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: white; transform: translateX(4px); }
+        .sidebar .nav-link.active { background: rgba(255,255,255,0.15); color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .sidebar .nav-link i { font-size: 1.1rem; width: 22px; text-align: center; }
+        .sidebar-footer { position: absolute; bottom: 24px; left: 16px; right: 16px; }
+        .sidebar .logout-link { color: rgba(255,255,255,0.5); }
+        .sidebar .logout-link:hover { background: rgba(239,68,68,0.2); color: #FCA5A5; }
+        
+        /* ============ MAIN CONTENT ============ */
+        .main-content { margin-left: 250px; padding: 32px; }
+        
+        /* ============ HEADER ============ */
+        .page-header {
+            background: linear-gradient(135deg, #065F46, #0F172A);
+            border-radius: 24px; padding: 36px 40px; color: white;
+            margin-bottom: 28px; position: relative; overflow: hidden;
+        }
+        .page-header::after { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: rgba(245,166,35,0.12); border-radius: 50%; }
+        .page-header::before { content: ''; position: absolute; bottom: -80px; left: 20%; width: 300px; height: 300px; background: rgba(255,255,255,0.03); border-radius: 50%; }
+        .page-header h2 { margin: 0; font-weight: 700; font-size: 1.8rem; position: relative; z-index: 1; }
+        .page-header p { margin: 4px 0 0; opacity: 0.8; position: relative; z-index: 1; }
+        .btn-header { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 50px; font-weight: 500; font-size: 0.85rem; transition: all 0.3s ease; position: relative; z-index: 1; cursor: pointer; }
+        .btn-header:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); }
+        
+        /* ============ PERIOD SELECTOR ============ */
+        .period-card {
+            background: white; border-radius: 20px; padding: 24px 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #F1F5F9;
+            margin-bottom: 24px;
+        }
+        .period-btn { padding: 10px 22px; border-radius: 50px; border: 1.5px solid #E2E8F0; background: white; color: #64748B; font-weight: 500; font-size: 0.85rem; transition: all 0.25s ease; cursor: pointer; }
+        .period-btn:hover { border-color: #065F46; color: #065F46; background: #F0FDF4; }
+        .period-btn.active { background: #065F46; border-color: #065F46; color: white; }
+        
+        /* ============ STAT CARDS ============ */
+        .stat-card {
+            background: white; border-radius: 20px; padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #F1F5F9;
+            transition: all 0.3s ease; height: 100%; position: relative; overflow: hidden;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.06); }
+        .stat-card::after { content: ''; position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; border-radius: 50%; opacity: 0.1; }
+        .stat-card.blue::after { background: #3B82F6; }
+        .stat-card.orange::after { background: #F59E0B; }
+        .stat-card.purple::after { background: #8B5CF6; }
+        .stat-card.green::after { background: #10B981; }
+        .stat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 1.3rem; color: white; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #0F172A; margin-bottom: 2px; }
+        .stat-label { color: #64748B; font-size: 0.85rem; font-weight: 500; }
+        
+        /* ============ REPORT TABLE ============ */
+        .table-card {
+            background: white; border-radius: 20px; padding: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #F1F5F9;
+        }
+        .table-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #F1F5F9; }
+        .table-card-header h5 { font-weight: 700; color: #0F172A; margin: 0; }
+        .report-table { margin-bottom: 0; }
+        .report-table th { background: #F8FAFC; color: #64748B; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; padding: 14px 16px; border-bottom: 2px solid #E2E8F0; }
+        .report-table td { padding: 14px 16px; border-bottom: 1px solid #F1F5F9; color: #334155; }
+        .report-table tbody tr { transition: background 0.2s ease; }
+        .report-table tbody tr:hover { background: #F8FAFC; }
+        
+        .status-badge { padding: 5px 12px; border-radius: 50px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-processing { background: #DBEAFE; color: #1E40AF; }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-completed { background: #E2E8F0; color: #475569; }
+        .status-rejected { background: #FEE2E2; color: #991B1B; }
+        
+        /* ============ TOAST & LOADING ============ */
+        .toast { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: none; }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 10000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .loading-overlay.show { display: flex; }
+        .empty-state { text-align: center; padding: 32px; color: #94A3B8; }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; position: relative; min-height: auto; }
+            .main-content { margin-left: 0; }
+        }
+        @media print {
+            .sidebar, .page-header, .period-card, .loading-overlay { display: none !important; }
+            .main-content { margin-left: 0 !important; padding: 0 !important; }
+            .table-card { box-shadow: none !important; border: 1px solid #ddd !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- SIDEBAR -->
+            <div class="col-auto">
+                <div class="sidebar">
+                    <div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-building"></i></div><div><h5 class="mb-0">BaryoConnect</h5><small class="opacity-75">Admin Panel</small></div></div>
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="admin_dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+                        <a class="nav-link" href="residents.html"><i class="bi bi-people-fill"></i> Residents</a>
+                        <a class="nav-link" href="document_requests.html"><i class="bi bi-file-earmark-text-fill"></i> Document Requests</a>
+                        <a class="nav-link active" href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                        <a class="nav-link" href="settings.html"><i class="bi bi-gear-fill"></i> Settings</a>
+                    </nav>
+                    <div class="sidebar-footer"><a class="nav-link logout-link" href="../../user/php/logout.php"><i class="bi bi-box-arrow-right"></i> Logout</a></div>
+                </div>
+            </div>
+            
+            <!-- MAIN CONTENT -->
+            <div class="col main-content">
+                <!-- Header -->
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h2><i class="bi bi-bar-chart-fill me-2"></i>Reports & Analytics</h2>
+                            <p>Generate and view barangay document reports</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn-header" onclick="exportReport()"><i class="bi bi-download me-1"></i> Export CSV</button>
+                            <button class="btn-header" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Period Selector -->
+                <div class="period-card">
+                    <h5 class="fw-bold mb-3" style="color:#0F172A;"><i class="bi bi-calendar-range me-2" style="color:#065F46;"></i>Select Report Period</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="period-btn active" onclick="generateReport('daily')"><i class="bi bi-calendar-day me-1"></i> Daily</button>
+                        <button class="period-btn" onclick="generateReport('weekly')"><i class="bi bi-calendar-week me-1"></i> Weekly</button>
+                        <button class="period-btn" onclick="generateReport('monthly')"><i class="bi bi-calendar-month me-1"></i> Monthly</button>
+                        <button class="period-btn" onclick="generateReport('yearly')"><i class="bi bi-calendar-year me-1"></i> Yearly</button>
+                    </div>
+                </div>
+                
+                <!-- Loading -->
+                <div class="loading-overlay" id="loadingOverlay"><div class="text-center"><div class="spinner-border text-success" style="width:3rem;height:3rem;"></div><p class="mt-3 text-muted">Generating report...</p></div></div>
+                
+                <!-- Report Content -->
+                <div id="reportContent">
+                    <div class="row g-3 mb-4" id="summaryCards"></div>
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <h5><i class="bi bi-list-ul me-2" style="color:#065F46;"></i><span id="reportTitle">Daily Report</span></h5>
+                            <small class="text-muted" id="reportDate"></small>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table report-table" id="reportTable">
+                                <thead><tr><th>Request ID</th><th>Resident</th><th>Document Type</th><th>Purpose</th><th>Status</th><th>Date</th></tr></thead>
+                                <tbody id="reportTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="emptyReport" style="display:none;"><div class="empty-state"><i class="bi bi-inbox fs-2"></i><p class="mt-2">No data for this period.</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index:10000;"><div id="liveToast" class="toast"><div class="toast-header"><i class="bi me-2" id="toastIcon"></i><strong class="me-auto" id="toastTitle"></strong><button class="btn-close" data-bs-dismiss="toast"></button></div><div class="toast-body" id="toastMessage"></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/BaryoConnect/admin/api/';
+        let currentReportType = 'daily', currentReportData = [], toast;
+        const DOC_TYPES = { barangay_clearance:'Barangay Clearance', certificate_indigency:'Certificate of Indigency', certificate_residency:'Certificate of Residency', barangay_id:'Barangay ID', solo_parent:'Solo Parent Certification', senior_citizen:'Senior Citizen Certification', pwd_certification:'PWD Certification', protection_order:'Barangay Protection Order' };
+        
+        document.addEventListener('DOMContentLoaded', () => { toast = new bootstrap.Toast(document.getElementById('liveToast')); checkSession(); generateReport('daily'); });
+        
+        function checkSession() {
+            fetch(API_BASE + 'get_session.php').then(r=>r.json()).then(d=>{
+                if(!d.logged_in) window.location.href = '../../user/html/login.html';
+            });
+        }
+        
+        function generateReport(type) {
+            currentReportType = type;
+            document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+            if(event?.target) event.target.classList.add('active');
+            else document.querySelector(`.period-btn[onclick*="${type}"]`)?.classList.add('active');
+            document.getElementById('loadingOverlay').classList.add('show');
+            
+            const now = new Date();
+            let startDate, endDate, title;
+            if(type==='daily'){ startDate = new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString().split('T')[0]; endDate=startDate; title=`Daily Report - ${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}`; }
+            else if(type==='weekly'){ const day=now.getDay(), diff=now.getDate()-day+(day===0?-6:1); startDate=new Date(now.setDate(diff)).toISOString().split('T')[0]; endDate=new Date(now.setDate(now.getDate()+6)).toISOString().split('T')[0]; title='Weekly Report'; }
+            else if(type==='monthly'){ startDate=new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0]; endDate=new Date(now.getFullYear(),now.getMonth()+1,0).toISOString().split('T')[0]; title=`Monthly Report - ${now.toLocaleDateString('en-US',{month:'long',year:'numeric'})}`; }
+            else if(type==='yearly'){ startDate=new Date(now.getFullYear(),0,1).toISOString().split('T')[0]; endDate=new Date(now.getFullYear(),11,31).toISOString().split('T')[0]; title=`Yearly Report - ${now.getFullYear()}`; }
+            
+            document.getElementById('reportTitle').textContent = title;
+            document.getElementById('reportDate').textContent = `${startDate} to ${endDate}`;
+            
+            fetch(`${API_BASE}get_reports.php?type=${type}&start=${startDate}&end=${endDate}`).then(r=>r.json()).then(d=>{
+                if(d.success){ currentReportData = d.data||[]; renderReport(currentReportData); }
+                else loadSampleData();
+                document.getElementById('loadingOverlay').classList.remove('show');
+            }).catch(()=>{ loadSampleData(); document.getElementById('loadingOverlay').classList.remove('show'); });
+        }
+        
+        function loadSampleData(){ currentReportData=[{id:101,resident_name:'Maria Santos',document_type:'barangay_clearance',purpose:'Employment',status:'completed',created_at:'2026-04-21 09:30:00'},{id:102,resident_name:'Juan Dela Cruz',document_type:'certificate_residency',purpose:'Bank loan',status:'approved',created_at:'2026-04-20 10:15:00'},{id:103,resident_name:'Pedro Penduko',document_type:'certificate_indigency',purpose:'Medical',status:'completed',created_at:'2026-04-19 15:45:00'},{id:104,resident_name:'Sofia Reyes',document_type:'solo_parent',purpose:'DSWD',status:'pending',created_at:'2026-04-21 08:00:00'}]; renderReport(currentReportData); }
+        
+        function renderReport(data){
+            const total=data.length, pending=data.filter(r=>r.status==='pending').length, processing=data.filter(r=>r.status==='processing').length, completed=data.filter(r=>r.status==='completed').length, approved=data.filter(r=>r.status==='approved').length;
+            document.getElementById('summaryCards').innerHTML = `
+                <div class="col-xl-3 col-md-6"><div class="stat-card blue"><div class="stat-icon" style="background:linear-gradient(135deg,#3B82F6,#2563EB);"><i class="bi bi-file-text"></i></div><div class="stat-value">${total}</div><div class="stat-label">Total Requests</div></div></div>
+                <div class="col-xl-3 col-md-6"><div class="stat-card orange"><div class="stat-icon" style="background:linear-gradient(135deg,#F59E0B,#D97706);"><i class="bi bi-hourglass-split"></i></div><div class="stat-value">${pending}</div><div class="stat-label">Pending</div></div></div>
+                <div class="col-xl-3 col-md-6"><div class="stat-card purple"><div class="stat-icon" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);"><i class="bi bi-arrow-repeat"></i></div><div class="stat-value">${processing}</div><div class="stat-label">Processing</div></div></div>
+                <div class="col-xl-3 col-md-6"><div class="stat-card green"><div class="stat-icon" style="background:linear-gradient(135deg,#10B981,#059669);"><i class="bi bi-check-circle"></i></div><div class="stat-value">${completed+approved}</div><div class="stat-label">Completed/Approved</div></div></div>`;
+            const tbody=document.getElementById('reportTableBody'), emptyEl=document.getElementById('emptyReport'), tableEl=document.getElementById('reportTable');
+            if(!data.length){ tbody.innerHTML=''; emptyEl.style.display='block'; tableEl.style.display='none'; }
+            else { emptyEl.style.display='none'; tableEl.style.display='table'; tbody.innerHTML = data.map(r=>`<tr><td><strong>#${r.id}</strong></td><td>${r.resident_name}</td><td>${DOC_TYPES[r.document_type]||r.document_type}</td><td>${r.purpose||'-'}</td><td><span class="status-badge status-${r.status}">${r.status.toUpperCase()}</span></td><td>${new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td></tr>`).join(''); }
+        }
+        
+        function exportReport(){
+            if(!currentReportData.length){ showToast('No Data','No data to export.','error'); return; }
+            let csv='Request ID,Resident,Document Type,Purpose,Status,Date\n';
+            currentReportData.forEach(r=>{ csv+=`"${r.id}","${r.resident_name}","${DOC_TYPES[r.document_type]||r.document_type}","${r.purpose||''}","${r.status}","${r.created_at}"\n`; });
+            const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`report_${currentReportType}_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+            showToast('Exported',`${currentReportType} report exported!`,'success');
+        }
+        
+        function showToast(t,m,type='success'){ document.getElementById('toastIcon').className=`bi bi-${type==='success'?'check-circle-fill text-success':'exclamation-triangle-fill text-danger'} me-2`; document.getElementById('toastTitle').textContent=t; document.getElementById('toastMessage').textContent=m; toast.show(); }
+    </script>
+</body>
+</html>

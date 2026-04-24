@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+    <h2>Dashboard API Test</h2>
+    <div id="result">Loading...</div>
+    
+    <script>
+        const API_BASE = '/BaryoConnect/admin/api/';
+        
+        fetch(API_BASE + 'get_session.php')
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('result').innerHTML = `
+                    <p><strong>Session:</strong></p>
+                    <pre>${JSON.stringify(d, null, 2)}</pre>
+                `;
+                
+                if(d.logged_in) {
+                    return fetch(API_BASE + 'get_dashboard_stats.php');
+                } else {
+                    throw new Error('Not logged in');
+                }
+            })
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('result').innerHTML += `
+                    <p><strong>Dashboard Stats:</strong></p>
+                    <pre>${JSON.stringify(d, null, 2)}</pre>
+                `;
+            })
+            .catch(err => {
+                document.getElementById('result').innerHTML += `
+                    <p style="color:red"><strong>Error:</strong> ${err.message}</p>
+                `;
+            });
+    </script>
+</body>
+</html>

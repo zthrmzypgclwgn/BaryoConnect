@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Document - BaryoConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: #F1F5F9; }
+        .container { max-width: 900px; margin: 40px auto; }
+        .page-header { background: linear-gradient(135deg, #065F46, #0F172A); border-radius: 20px; padding: 28px 32px; color: white; margin-bottom: 24px; position: relative; overflow: hidden; }
+        .page-header::after { content: ''; position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(245,166,35,0.1); border-radius: 50%; }
+        .page-header h3 { margin: 0; font-weight: 700; position: relative; z-index: 1; }
+        
+        .form-card { background: white; border-radius: 20px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #F1F5F9; margin-bottom: 20px; }
+        .form-label { font-weight: 600; font-size: 0.82rem; color: #334155; margin-bottom: 4px; }
+        .form-control, .form-select { border: 2px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; transition: all 0.3s ease; background: #F8FAFC; }
+        .form-control:focus, .form-select:focus { border-color: #065F46; box-shadow: 0 0 0 4px rgba(6,95,70,0.08); background: white; }
+        
+        .btn-print { background: #065F46; color: white; border: none; padding: 12px 28px; border-radius: 50px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; }
+        .btn-print:hover { background: #064E3B; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(6,95,70,0.3); }
+        .btn-back { background: white; border: 1.5px solid #E2E8F0; color: #64748B; padding: 12px 28px; border-radius: 50px; font-weight: 500; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; }
+        .btn-back:hover { border-color: #065F46; color: #065F46; background: #F0FDF4; }
+        
+        .document-preview { background: white; border: 2px solid #E2E8F0; border-radius: 10px; padding: 50px 40px; margin-top: 20px; min-height: 500px; }
+        .document-preview .doc-header { text-align: center; border-bottom: 3px double #065F46; padding-bottom: 20px; margin-bottom: 25px; }
+        .document-preview .doc-header h4 { color: #065F46; font-weight: 700; font-size: 1.3rem; letter-spacing: 1px; }
+        .document-preview .info-row { display: flex; margin-bottom: 6px; }
+        .document-preview .info-label { font-weight: 600; width: 160px; color: #64748B; flex-shrink: 0; font-size: 0.85rem; }
+        .document-preview .info-value { color: #0F172A; font-weight: 500; font-size: 0.9rem; }
+        .document-preview .signature-area { margin-top: 60px; }
+        
+        .toast { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: none; }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 10000; display: none; justify-content: center; align-items: center; }
+        .loading-overlay.show { display: flex; }
+        
+        @media print {
+            body { background: white; }
+            .no-print { display: none !important; }
+            .document-preview { border: none; padding: 20px; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header no-print">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><h3><i class="bi bi-file-earmark-text me-2"></i>Generate Document</h3><p class="opacity-75 mb-0">Auto-filled from resident's profile</p></div>
+                <div class="d-flex gap-2">
+                    <a href="document_requests.html" class="btn btn-light btn-sm rounded-pill"><i class="bi bi-arrow-left me-1"></i> Back</a>
+                    <button class="btn btn-light btn-sm rounded-pill" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editable Form -->
+        <div class="form-card no-print" id="inputForm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0" style="color:#0F172A;"><i class="bi bi-pencil-square me-2" style="color:#065F46;"></i>Document Details</h5>
+                <small class="text-muted"><i class="bi bi-info-circle me-1"></i> Auto-filled from database. You can edit if needed.</small>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">Document Type</label><select class="form-select" id="docType" onchange="updatePreview()"><option value="barangay_clearance">Barangay Clearance</option><option value="certificate_indigency">Certificate of Indigency</option><option value="certificate_residency">Certificate of Residency</option><option value="barangay_id">Barangay ID</option><option value="solo_parent">Solo Parent Certification</option><option value="senior_citizen">Senior Citizen Certification</option><option value="pwd_certification">PWD Certification</option><option value="protection_order">Barangay Protection Order</option></select></div>
+                <div class="col-md-4"><label class="form-label">Full Name</label><input type="text" class="form-control" id="fullName" oninput="updatePreview()"></div>
+                <div class="col-md-4"><label class="form-label">Address</label><input type="text" class="form-control" id="address" oninput="updatePreview()"></div>
+                <div class="col-md-3"><label class="form-label">Birthdate</label><input type="date" class="form-control" id="birthdate" oninput="updatePreview()"></div>
+                <div class="col-md-3"><label class="form-label">Birthplace</label><input type="text" class="form-control" id="birthplace" oninput="updatePreview()"></div>
+                <div class="col-md-2"><label class="form-label">Civil Status</label><select class="form-select" id="civilStatus" onchange="updatePreview()"><option value="">Select</option><option value="Single">Single</option><option value="Married">Married</option><option value="Widowed">Widowed</option><option value="Separated">Separated</option></select></div>
+                <div class="col-md-2"><label class="form-label">Gender</label><select class="form-select" id="gender" onchange="updatePreview()"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                <div class="col-md-2"><label class="form-label">Years Residing</label><input type="number" class="form-control" id="yearsResiding" oninput="updatePreview()"></div>
+                <div class="col-md-4"><label class="form-label">Purpose</label><input type="text" class="form-control" id="purpose" oninput="updatePreview()"></div>
+                <div class="col-md-3"><label class="form-label">Date Issued</label><input type="date" class="form-control" id="dateIssued" value="<?php echo date('Y-m-d'); ?>" oninput="updatePreview()"></div>
+                <div class="col-md-3"><label class="form-label">Control No.</label><input type="text" class="form-control" id="controlNo" value="" oninput="updatePreview()" placeholder="Auto-generated"></div>
+            </div>
+        </div>
+
+        <!-- Document Preview -->
+        <div class="document-preview" id="documentPreview">
+            <div class="doc-header">
+                <p class="mb-1" style="font-size:0.8rem;">Republic of the Philippines</p>
+                <p class="mb-1" style="font-size:0.8rem;">City of Calaca</p>
+                <p class="mb-2 fw-bold" style="font-size:0.9rem;">BARANGAY SAN JOSE</p>
+                <h4 class="mt-3" id="docTitle">BARANGAY CLEARANCE</h4>
+                <p style="font-size:0.75rem; color:#64748B;">Control No: <span id="previewControl">_________</span></p>
+            </div>
+            
+            <p><strong>TO WHOM IT MAY CONCERN:</strong></p>
+            
+            <p style="text-align:justify; line-height:2;">
+                This is to certify that <strong><u><span id="previewName">____________________</span></u></strong>, 
+                of legal age, <strong><span id="previewCivilStatus">___________</span></strong>, 
+                <strong><span id="previewGender">________</span></strong>, 
+                born on <strong><span id="previewBirthdate">___________</span></strong> 
+                at <strong><span id="previewBirthplace">___________</span></strong>, 
+                a resident of <strong><u><span id="previewAddress">____________________</span></u></strong> 
+                for <strong><span id="previewYears">___</span></strong> years, 
+                is personally known to this office to be a person of good moral character and has no pending case or derogatory record in this barangay.
+            </p>
+            
+            <p style="text-align:justify; line-height:2;">
+                This certification is issued upon the request of the above-named person for 
+                <strong><u><span id="previewPurpose">____________________</span></u></strong>.
+            </p>
+            
+            <p style="text-align:justify; line-height:2;">
+                Issued this <strong><span id="previewDate">___________</span></strong> 
+                at Barangay San Jose, Calaca City.
+            </p>
+            
+            <div class="signature-area">
+                <div class="row">
+                    <div class="col-6"></div>
+                    <div class="col-6 text-center">
+                        <p class="mb-0 mt-4"><strong>HON. JUAN DELA CRUZ</strong></p>
+                        <p style="font-size:0.8rem; color:#64748B; margin:0;">Barangay Captain</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5 pt-3 border-top" style="font-size:0.7rem; color:#94A3B8;">
+                <p class="mb-0">Not valid without official Barangay Seal.</p>
+                <p class="mb-0">This document is system-generated.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay"><div class="text-center"><div class="spinner-border text-success" style="width:3rem;height:3rem;"></div><p class="mt-3 text-muted">Loading user data...</p></div></div>
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index:10000;"><div id="liveToast" class="toast"><div class="toast-header"><i class="bi me-2" id="toastIcon"></i><strong class="me-auto" id="toastTitle"></strong><button class="btn-close" data-bs-dismiss="toast"></button></div><div class="toast-body" id="toastMessage"></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/BaryoConnect/admin/api/';
+        let toast;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            toast = new bootstrap.Toast(document.getElementById('liveToast'));
+            document.getElementById('controlNo').value = 'BC-' + Date.now().toString().slice(-6);
+            loadUserData();
+        });
+
+        function loadUserData() {
+            const params = new URLSearchParams(window.location.search);
+            const userId = params.get('user_id');
+            const docType = params.get('type');
+            const purpose = params.get('purpose');
+            
+            if(docType) document.getElementById('docType').value = docType;
+            if(purpose) document.getElementById('purpose').value = decodeURIComponent(purpose);
+            
+            if(userId) {
+                document.getElementById('loadingOverlay').classList.add('show');
+                fetch(`${API_BASE}get_user_full_details.php?id=${userId}`)
+                    .then(r => r.json())
+                    .then(d => {
+                        if(d.success && d.user) {
+                            const u = d.user;
+                            document.getElementById('fullName').value = u.full_name || '';
+                            document.getElementById('address').value = u.address || '';
+                            document.getElementById('birthdate').value = u.birthdate || '';
+                            document.getElementById('birthplace').value = u.birthplace || '';
+                            document.getElementById('civilStatus').value = u.civil_status ? u.civil_status.charAt(0).toUpperCase() + u.civil_status.slice(1) : '';
+                            document.getElementById('gender').value = u.gender ? u.gender.charAt(0).toUpperCase() + u.gender.slice(1) : '';
+                            document.getElementById('yearsResiding').value = u.years_residing || '';
+                        }
+                        document.getElementById('loadingOverlay').classList.remove('show');
+                        updatePreview();
+                    })
+                    .catch(() => {
+                        document.getElementById('loadingOverlay').classList.remove('show');
+                        updatePreview();
+                    });
+            } else {
+                updatePreview();
+            }
+        }
+
+        function updatePreview() {
+            const docNames = {
+                barangay_clearance: 'BARANGAY CLEARANCE',
+                certificate_indigency: 'CERTIFICATE OF INDIGENCY',
+                certificate_residency: 'CERTIFICATE OF RESIDENCY',
+                barangay_id: 'BARANGAY IDENTIFICATION CARD',
+                solo_parent: 'SOLO PARENT CERTIFICATION',
+                senior_citizen: 'SENIOR CITIZEN CERTIFICATION',
+                pwd_certification: 'PWD CERTIFICATION',
+                protection_order: 'BARANGAY PROTECTION ORDER'
+            };
+            
+            document.getElementById('docTitle').textContent = docNames[document.getElementById('docType').value] || 'DOCUMENT';
+            document.getElementById('previewControl').textContent = document.getElementById('controlNo').value || '_________';
+            document.getElementById('previewName').textContent = document.getElementById('fullName').value || '____________________';
+            document.getElementById('previewCivilStatus').textContent = document.getElementById('civilStatus').value || '___________';
+            document.getElementById('previewGender').textContent = document.getElementById('gender').value || '________';
+            document.getElementById('previewAddress').textContent = document.getElementById('address').value || '____________________';
+            document.getElementById('previewYears').textContent = document.getElementById('yearsResiding').value || '___';
+            document.getElementById('previewPurpose').textContent = document.getElementById('purpose').value || '____________________';
+            document.getElementById('previewBirthplace').textContent = document.getElementById('birthplace').value || '___________';
+            
+            const bdate = document.getElementById('birthdate').value;
+            document.getElementById('previewBirthdate').textContent = bdate ? new Date(bdate + 'T00:00:00').toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }) : '___________';
+            
+            const issued = document.getElementById('dateIssued').value;
+            document.getElementById('previewDate').textContent = issued ? new Date(issued + 'T00:00:00').toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }) : '___________';
+        }
+
+        function showToast(t,m) {
+            document.getElementById('toastIcon').className = 'bi bi-check-circle-fill text-success me-2';
+            document.getElementById('toastTitle').textContent = t;
+            document.getElementById('toastMessage').textContent = m;
+            toast.show();
+        }
+    </script>
+</body>
+</html>

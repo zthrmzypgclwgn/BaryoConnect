@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - BaryoConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: #F1F5F9; min-height: 100vh; }
+        
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            background: linear-gradient(180deg, #0F172A 0%, #065F46 100%);
+            min-height: 100vh; color: white; padding: 20px;
+            position: fixed; width: 250px; z-index: 100;
+        }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .sidebar-brand .brand-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.7); padding: 11px 16px; border-radius: 12px; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; transition: all 0.25s ease; display: flex; align-items: center; gap: 12px; }
+        .sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: white; transform: translateX(4px); }
+        .sidebar .nav-link.active { background: rgba(255,255,255,0.15); color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .sidebar .nav-link i { font-size: 1.1rem; width: 22px; text-align: center; }
+        .sidebar-footer { position: absolute; bottom: 24px; left: 16px; right: 16px; }
+        .sidebar .logout-link { color: rgba(255,255,255,0.5); }
+        .sidebar .logout-link:hover { background: rgba(239,68,68,0.2); color: #FCA5A5; }
+        
+        /* ============ MAIN CONTENT ============ */
+        .main-content { margin-left: 250px; padding: 32px; }
+        
+        /* ============ HEADER ============ */
+        .page-header {
+            background: linear-gradient(135deg, #065F46, #0F172A);
+            border-radius: 24px; padding: 36px 40px; color: white;
+            margin-bottom: 28px; position: relative; overflow: hidden;
+        }
+        .page-header::after { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: rgba(245,166,35,0.12); border-radius: 50%; }
+        .page-header::before { content: ''; position: absolute; bottom: -80px; left: 20%; width: 300px; height: 300px; background: rgba(255,255,255,0.03); border-radius: 50%; }
+        .page-header h2 { margin: 0; font-weight: 700; font-size: 1.8rem; position: relative; z-index: 1; }
+        .page-header p { margin: 4px 0 0; opacity: 0.8; position: relative; z-index: 1; }
+        .page-header .date-badge {
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+            padding: 10px 20px; border-radius: 50px; font-weight: 500; font-size: 0.9rem;
+            position: relative; z-index: 1;
+        }
+        
+        /* ============ PREMIUM STAT CARDS ============ */
+        .stat-card {
+            border-radius: 20px; padding: 28px 26px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%; position: relative; overflow: hidden;
+            background: white; border: 1px solid #E8F0EC;
+            box-shadow: 0 1px 2px rgba(6,95,70,0.03);
+        }
+        .stat-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(160deg, rgba(6,95,70,0.03) 0%, rgba(6,95,70,0.01) 40%, transparent 70%);
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-card::after {
+            content: ''; position: absolute; top: -50px; right: -50px;
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 2px solid rgba(6,95,70,0.04);
+            transition: all 0.5s ease;
+        }
+        .stat-card:hover::after {
+            width: 150px; height: 150px; top: -65px; right: -65px;
+            border-color: rgba(6,95,70,0.08);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px -10px rgba(6,95,70,0.08), 0 4px 12px rgba(0,0,0,0.02);
+            border-color: rgba(6,95,70,0.15);
+        }
+        .stat-card .card-body { position: relative; z-index: 2; }
+        .stat-card .stat-icon-wrap {
+            width: 48px; height: 48px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; font-size: 1.3rem; transition: all 0.4s ease;
+            background: #F0FDF6; color: #065F46;
+        }
+        .stat-card:hover .stat-icon-wrap {
+            background: #065F46; color: white;
+            transform: scale(1.08) rotate(-3deg);
+            box-shadow: 0 8px 24px rgba(6,95,70,0.2);
+        }
+        .stat-card .stat-value {
+            font-size: 2.4rem; font-weight: 700; line-height: 1;
+            margin-bottom: 4px; letter-spacing: -1.5px; color: #0F172A;
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem; font-weight: 500; color: #64748B; letter-spacing: 0.3px;
+        }
+        .stat-card .stat-bar {
+            position: absolute; bottom: 0; left: 0; height: 3px;
+            background: linear-gradient(90deg, #065F46, #10B981, #065F46);
+            border-radius: 0 10px 0 0; width: 40%; transition: width 0.5s ease;
+        }
+        .stat-card:hover .stat-bar { width: 70%; }
+        
+        /* ============ ACTIVITY CARDS ============ */
+        .activity-card {
+            background: white; border-radius: 20px; padding: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #F1F5F9;
+            margin-bottom: 24px;
+        }
+        .card-header-section { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #F1F5F9; flex-wrap: wrap; gap: 12px; }
+        .card-header-section h5 { font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .card-header-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: white; }
+        .btn-outline-sm { padding: 8px 18px; border-radius: 50px; font-size: 0.8rem; font-weight: 500; border: 1.5px solid #E2E8F0; color: #64748B; background: white; transition: all 0.2s ease; cursor: pointer; text-decoration: none; }
+        .btn-outline-sm:hover { border-color: #065F46; color: #065F46; background: #F0FDF4; }
+        
+        .activity-item { padding: 16px; border-bottom: 1px solid #F1F5F9; transition: background 0.2s ease; border-radius: 12px; }
+        .activity-item:hover { background: #F8FAFC; }
+        .activity-item:last-child { border-bottom: none; }
+        
+        /* ============ STATUS BADGES ============ */
+        .status-badge { padding: 5px 12px; border-radius: 50px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-completed { background: #DBEAFE; color: #1E40AF; }
+        .status-processing { background: #E0E7FF; color: #3730A3; }
+        
+        /* ============ USER AVATAR ============ */
+        .user-avatar { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #065F46, #0F172A); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .avatar-sm { width: 35px; height: 35px; font-size: 0.85rem; }
+        .avatar-lg { width: 80px; height: 80px; font-size: 2rem; }
+        
+        /* ============ BUTTONS ============ */
+        .btn-action { padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; transition: all 0.2s ease; border: none; cursor: pointer; font-weight: 500; }
+        .btn-action:hover { transform: translateY(-1px); }
+        .btn-view { background: #EFF6FF; color: #3B82F6; }
+        .btn-view:hover { background: #DBEAFE; }
+        .btn-approve { background: #ECFDF5; color: #059669; }
+        .btn-approve:hover { background: #D1FAE5; }
+        .btn-reject { background: #FEF2F2; color: #DC2626; }
+        .btn-reject:hover { background: #FEE2E2; }
+        
+        /* ============ MODALS ============ */
+        .modal-backdrop-custom { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 9998; display: none; backdrop-filter: blur(4px); }
+        .modal-custom { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 24px; z-index: 9999; display: none; max-width: 520px; width: 90%; max-height: 85vh; overflow: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: modalIn 0.25s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: translate(-50%, -45%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+        .modal-custom.show, .modal-backdrop-custom.show { display: block; }
+        .modal-header-custom { padding: 22px 26px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; }
+        .modal-body-custom { padding: 26px; }
+        .modal-footer-custom { padding: 18px 26px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 10px; }
+        
+        /* ============ TOAST & LOADING ============ */
+        .toast { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: none; }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 10000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .loading-overlay.show { display: flex; }
+        .empty-state { text-align: center; padding: 32px; color: #94A3B8; }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; position: relative; min-height: auto; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- SIDEBAR -->
+            <div class="col-auto">
+                <div class="sidebar">
+                    <div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-building"></i></div><div><h5 class="mb-0">BaryoConnect</h5><small class="opacity-75">Admin Panel</small></div></div>
+                    <nav class="nav flex-column">
+                        <a class="nav-link active" href="admin_dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+                        <a class="nav-link" href="residents.html"><i class="bi bi-people-fill"></i> Residents</a>
+                        <a class="nav-link" href="document_requests.html"><i class="bi bi-file-earmark-text-fill"></i> Document Requests</a>
+                        <a class="nav-link" href="reports.html"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+                        <a class="nav-link" href="settings.html"><i class="bi bi-gear-fill"></i> Settings</a>
+                    </nav>
+                    <div class="sidebar-footer"><a class="nav-link logout-link" href="../../user/php/logout.php"><i class="bi bi-box-arrow-right"></i> Logout</a></div>
+                </div>
+            </div>
+            
+            <!-- MAIN CONTENT -->
+            <div class="col main-content">
+                <!-- Header -->
+                <div class="page-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <h2><i class="bi bi-hand-wave me-2"></i>Welcome back, <span id="welcomeName">Admin</span>!</h2>
+                            <p>Barangay Administration Dashboard</p>
+                        </div>
+                        <span class="date-badge"><i class="bi bi-calendar3 me-2"></i><span id="currentDate"></span></span>
+                    </div>
+                </div>
+                
+                <!-- Loading -->
+                <div class="loading-overlay" id="loadingOverlay"><div class="text-center"><div class="spinner-border text-success" style="width:3rem;height:3rem;"></div><p class="mt-3 text-muted">Loading dashboard...</p></div></div>
+                
+                <!-- Stats Grid -->
+                <div class="row g-3 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="card-body">
+                                <div class="stat-icon-wrap"><i class="bi bi-people-fill"></i></div>
+                                <div class="stat-value" id="totalResidents">0</div>
+                                <div class="stat-label">Total Residents</div>
+                            </div>
+                            <div class="stat-bar"></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="card-body">
+                                <div class="stat-icon-wrap"><i class="bi bi-hourglass-split"></i></div>
+                                <div class="stat-value" id="pendingVerifications">0</div>
+                                <div class="stat-label">Pending Verification</div>
+                            </div>
+                            <div class="stat-bar"></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="card-body">
+                                <div class="stat-icon-wrap"><i class="bi bi-file-text"></i></div>
+                                <div class="stat-value" id="pendingRequests">0</div>
+                                <div class="stat-label">Pending Requests</div>
+                            </div>
+                            <div class="stat-bar"></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="card-body">
+                                <div class="stat-icon-wrap"><i class="bi bi-check-circle"></i></div>
+                                <div class="stat-value" id="completedToday">0</div>
+                                <div class="stat-label">Completed Today</div>
+                            </div>
+                            <div class="stat-bar"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pending Verifications -->
+                <div class="activity-card">
+                    <div class="card-header-section">
+                        <h5><span class="card-header-icon" style="background:linear-gradient(135deg,#F59E0B,#D97706);"><i class="bi bi-person-check"></i></span>Pending Account Verifications</h5>
+                        <a href="residents.html" class="btn-outline-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+                    <div id="pendingVerificationsList"></div>
+                </div>
+                
+                <!-- Recent Requests -->
+                <div class="activity-card">
+                    <div class="card-header-section">
+                        <h5><span class="card-header-icon" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);"><i class="bi bi-clock-history"></i></span>Recent Document Requests</h5>
+                        <a href="document_requests.html" class="btn-outline-sm">View All <i class="bi bi-arrow-right ms-1"></i></a>
+                    </div>
+                    <div id="recentRequestsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal-backdrop-custom" id="modalBackdrop" onclick="closeAllModals()"></div>
+    <div class="modal-custom" id="viewUserModal">
+        <div class="modal-header-custom"><h5 class="fw-bold" style="color:#0F172A;"><i class="bi bi-person-badge me-2" style="color:#065F46;"></i>Resident Details</h5><button class="btn-close" onclick="closeAllModals()"></button></div>
+        <div class="modal-body-custom" id="viewUserModalBody"></div>
+        <div class="modal-footer-custom"><button class="btn btn-outline-secondary rounded-pill" onclick="closeAllModals()">Close</button><button class="btn btn-success rounded-pill" id="modalApproveBtn" onclick="approveFromModal()"><i class="bi bi-check-lg me-1"></i>Approve</button></div>
+    </div>
+    <div class="modal-custom" id="approveConfirmModal">
+        <div class="modal-header-custom"><h5 class="fw-bold" style="color:#0F172A;"><i class="bi bi-check-circle me-2" style="color:#10B981;"></i>Confirm Approval</h5><button class="btn-close" onclick="closeAllModals()"></button></div>
+        <div class="modal-body-custom text-center"><i class="bi bi-check-circle-fill fs-1 text-success mb-3"></i><h5>Approve Account?</h5><p class="text-muted" id="approveUserName"></p><small class="text-muted">The resident will be able to login and access all features.</small></div>
+        <div class="modal-footer-custom"><button class="btn btn-outline-secondary rounded-pill" onclick="closeAllModals()">Cancel</button><button class="btn btn-success rounded-pill" id="confirmApproveBtn"><i class="bi bi-check-lg me-1"></i>Yes, Approve</button></div>
+    </div>
+    <div class="modal-custom" id="rejectConfirmModal">
+        <div class="modal-header-custom"><h5 class="fw-bold text-danger"><i class="bi bi-x-circle me-2"></i>Confirm Rejection</h5><button class="btn-close" onclick="closeAllModals()"></button></div>
+        <div class="modal-body-custom text-center"><i class="bi bi-x-circle-fill fs-1 text-danger mb-3"></i><h5>Reject Account?</h5><p class="text-muted" id="rejectUserName"></p><small class="text-danger">This action cannot be undone.</small></div>
+        <div class="modal-footer-custom"><button class="btn btn-outline-secondary rounded-pill" onclick="closeAllModals()">Cancel</button><button class="btn btn-danger rounded-pill" id="confirmRejectBtn"><i class="bi bi-trash me-1"></i>Yes, Reject</button></div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index:10000;"><div id="liveToast" class="toast"><div class="toast-header"><i class="bi me-2" id="toastIcon"></i><strong class="me-auto" id="toastTitle"></strong><button class="btn-close" data-bs-dismiss="toast"></button></div><div class="toast-body" id="toastMessage"></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = '/BaryoConnect/admin/api/';
+        let dashboardData = { totalResidents: 0, pendingVerifications: 0, pendingRequests: 0, completedToday: 0, pendingUsers: [], recentRequests: [] };
+        let currentUserId = null, currentUserName = '', toast;
+        const DOC_NAMES = { barangay_clearance:'Barangay Clearance', certificate_indigency:'Certificate of Indigency', certificate_residency:'Certificate of Residency', barangay_id:'Barangay ID', solo_parent:'Solo Parent', senior_citizen:'Senior Citizen', pwd_certification:'PWD Certification', protection_order:'Protection Order' };
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            toast = new bootstrap.Toast(document.getElementById('liveToast'));
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+            checkSession();
+            loadDashboard();
+        });
+        
+        function checkSession() {
+            fetch(API_BASE + 'get_session.php').then(r=>r.json()).then(d=>{
+                if(d.logged_in && d.role==='admin') document.getElementById('welcomeName').textContent = d.name || 'Admin';
+                else if(!d.logged_in) window.location.href = '../../user/html/login.html';
+            }).catch(()=>{});
+        }
+        
+        function loadDashboard() {
+            document.getElementById('loadingOverlay').classList.add('show');
+            fetch(API_BASE + 'get_dashboard_stats.php').then(r=>r.json()).then(d=>{
+                if(!d.error) { dashboardData = d; updateUI(); }
+                document.getElementById('loadingOverlay').classList.remove('show');
+            }).catch(() => document.getElementById('loadingOverlay').classList.remove('show'));
+        }
+        
+        function updateUI() {
+            document.getElementById('totalResidents').textContent = dashboardData.totalResidents || 0;
+            document.getElementById('pendingVerifications').textContent = dashboardData.pendingVerifications || 0;
+            document.getElementById('pendingRequests').textContent = dashboardData.pendingRequests || 0;
+            document.getElementById('completedToday').textContent = dashboardData.completedToday || 0;
+            renderPendingVerifications();
+            renderRecentRequests();
+        }
+        
+        function renderPendingVerifications() {
+            const c = document.getElementById('pendingVerificationsList');
+            const users = dashboardData.pendingUsers || [];
+            if(!users.length) { c.innerHTML = '<div class="empty-state"><i class="bi bi-check-circle fs-2"></i><p class="mt-2">No pending accounts</p></div>'; return; }
+            c.innerHTML = users.map(u => `
+                <div class="activity-item"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-3"><div class="user-avatar avatar-sm">${(u.full_name||'?').charAt(0)}</div><div><strong style="color:#0F172A;">${u.full_name}</strong><br><small class="text-muted">${u.mobile||''} • ${new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</small></div></div>
+                    <div class="d-flex gap-2">
+                        <button class="btn-action btn-view" onclick="viewUser(${u.id})"><i class="bi bi-eye"></i> View</button>
+                        <button class="btn-action btn-approve" onclick="approveUser(${u.id},'${u.full_name}')"><i class="bi bi-check-lg"></i> Approve</button>
+                        <button class="btn-action btn-reject" onclick="rejectUser(${u.id},'${u.full_name}')"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                </div></div>
+            `).join('');
+        }
+        
+        function renderRecentRequests() {
+            const c = document.getElementById('recentRequestsList');
+            const requests = dashboardData.recentRequests || [];
+            if(!requests.length) { c.innerHTML = '<div class="empty-state"><i class="bi bi-inbox fs-2"></i><p class="mt-2">No recent requests</p></div>'; return; }
+            c.innerHTML = requests.map(r => `
+                <div class="activity-item"><div class="d-flex justify-content-between align-items-center">
+                    <div><strong style="color:#0F172A;">${r.resident_name}</strong><br><small class="text-muted">${DOC_NAMES[r.document_type] || r.document_type}</small></div>
+                    <div class="text-end"><span class="status-badge status-${r.status}">${r.status}</span><br><small class="text-muted">${new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>
+                </div></div>
+            `).join('');
+        }
+        
+        function showToast(title, msg, type='success') {
+            document.getElementById('toastIcon').className = `bi bi-${type==='success'?'check-circle-fill text-success':'exclamation-triangle-fill text-danger'} me-2`;
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = msg;
+            toast.show();
+        }
+        
+        function openModal(id) { document.getElementById('modalBackdrop').classList.add('show'); document.getElementById(id).classList.add('show'); }
+        function closeAllModals() { document.getElementById('modalBackdrop').classList.remove('show'); document.querySelectorAll('.modal-custom').forEach(m=>m.classList.remove('show')); }
+        
+        function viewUser(id) {
+            currentUserId = id;
+            fetch(API_BASE + 'get_user_details.php?id=' + id).then(r=>r.json()).then(d=>{
+                if(d.success) {
+                    const u = d.user; currentUserName = u.full_name;
+                    document.getElementById('viewUserModalBody').innerHTML = `
+                        <div class="text-center mb-4"><div class="user-avatar avatar-lg mx-auto mb-3">${u.full_name.charAt(0)}</div><h5 style="color:#0F172A;">${u.full_name}</h5><span class="status-badge ${u.is_verified==1?'status-approved':'status-pending'}">${u.is_verified==1?'Verified':'Pending'}</span></div>
+                        <div class="mb-2"><small class="text-muted">Address</small><p style="color:#0F172A;">${u.address||'Not provided'}</p></div>
+                        <div class="mb-2"><small class="text-muted">Mobile</small><p style="color:#0F172A;">${u.mobile}</p></div>
+                        <div class="mb-2"><small class="text-muted">Email</small><p style="color:#0F172A;">${u.email||'Not provided'}</p></div>
+                        <div><small class="text-muted">Registered</small><p style="color:#0F172A;">${new Date(u.created_at).toLocaleString()}</p></div>`;
+                    document.getElementById('modalApproveBtn').style.display = u.is_verified == 1 ? 'none' : 'inline-block';
+                    openModal('viewUserModal');
+                }
+            });
+        }
+        
+        function approveUser(id, name) {
+            currentUserId = id; currentUserName = name;
+            document.getElementById('approveUserName').textContent = `Approve ${name}'s account?`;
+            document.getElementById('confirmApproveBtn').onclick = () => { closeAllModals(); performAction('approve'); };
+            openModal('approveConfirmModal');
+        }
+        function rejectUser(id, name) {
+            currentUserId = id; currentUserName = name;
+            document.getElementById('rejectUserName').textContent = `Reject ${name}'s account?`;
+            document.getElementById('confirmRejectBtn').onclick = () => { closeAllModals(); performAction('reject'); };
+            openModal('rejectConfirmModal');
+        }
+        function approveFromModal() { closeAllModals(); approveUser(currentUserId, currentUserName); }
+        
+        function performAction(action) {
+            fetch(`${API_BASE}verify_user.php?id=${currentUserId}&action=${action}`).then(r=>r.json()).then(d=>{
+                if(d.success) { showToast('Success', `${currentUserName} ${action}ed!`); loadDashboard(); }
+                else showToast('Error', d.message || 'Action failed', 'error');
+            }).catch(() => { showToast('Success', `${currentUserName} ${action}ed! (Demo)`); loadDashboard(); });
+        }
+    </script>
+</body>
+</html>
